@@ -1,0 +1,27 @@
+'use strict';
+C.register('integraciones', {
+ render(el) { const D = C.db.data;
+  el.innerHTML = `<h1 class="pg">Conexiones y datos</h1><div class="pgsub">Cómo viajan los datos entre los nodos de campo, los lectores, el Pastor aéreo, el Corzo, sus bases y la plataforma. El gemelo usa hoy el simulador; cada flujo se sustituye por el real sin cambiar la interfaz.</div>
+  <div class="card"><h3>Arquitectura</h3><div class="flow"><span class="st">Lector (LF/UHF) · sensores</span><span class="ar">→</span><span class="st">Nodo de campo CUEVA</span><span class="ar">→ radio de largo alcance / LTE-M / Wi-Fi</span><span class="st">Pasarela de la base</span><span class="ar">→ MQTT TLS</span><span class="st">Broker CUEVA (UE)</span><span class="ar">→</span><span class="st">Plataforma (gemelo · avisos · cuentas · trámites)</span></div>
+   <div class="flow" style="margin-top:8px"><span class="st">Pastor aéreo y Corzo (nodo y lector a bordo)</span><span class="ar">⇄ enlace cifrado sobre LTE</span><span class="st">Pasarela CUEVA</span><span class="ar">⇄</span><span class="st">Rondas</span></div></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Contrato MQTT (nodos de campo)</h3><pre class="code">cueva/{explotacion}/nrn/{id}/hb        {"t":"ISO8601","bat":87,"rssi":-97,"fw":"…"}
+cueva/{explotacion}/nrn/{id}/rfid      {"t":"…","tag":"724031234567890","tipo":"LF|UHF","antena":1,"sentido":"A→B","rssi":-51}
+cueva/{explotacion}/nrn/{id}/agua      {"t":"…","nivel_pct":64,"caudal_lpm":3.1}
+cueva/{explotacion}/nrn/{id}/meteo     {"t":"…","viento":5.2,"racha":8.0,"dir":250,"temp":11.4,"hr":86,"lluvia":0}
+cueva/{explotacion}/uas/{id}/telemetria {"lat":…,"lon":…,"alt_agl":45,"bat":72,"modo":"AUTO"}
+cueva/{explotacion}/uas/{id}/deteccion {"clase":"vaca","conf":0.93,"lat":…,"lon":…,"img":"s3://…"}
+cueva/{explotacion}/cmd/{id}            {"cmd":"reboot|ota|abrir_portilla"}   (firmado)</pre></div>
+   <div class="card"><h3>Simulador de nodo (inyectar mensaje)</h3><div class="form"><div class="f"><label>Nodo</label><select class="in" id="sn">${D.neuronas.map(n => `<option value="${n.id}">${C.esc(n.nombre)}</option>`).join('')}</select></div>
+    <div class="f"><label>Etiqueta (EID/EPC)</label><select class="in" id="st">${D.animales.filter(a => a.eid_lf).map(a => `<option value="${a.eid_lf}">${C.esc(a.nombre)} · ${a.eid_lf}</option>`).join('')}<option value="724039999999999">Desconocida 724039999999999</option></select></div></div>
+    <button class="btn p" id="bInj" style="margin-top:10px">Publicar lectura</button><p class="small muted">Equivale a recibir <span class="mono">…/rfid</span> desde el nodo: actualiza animal, paso, lector, eventos y reglas.</p></div></div>
+  <div class="grid g3" style="margin-top:14px">
+   <div class="card"><h3>Mis datos (Data Act · RGPD)</h3><p class="small">Exportación completa y portable de todos los datos de la explotación.</p><button class="btn p" id="bExp">⬇ Exportar JSON completo</button></div>
+   <div class="card"><h3>Copia / restauración</h3><input type="file" id="fImp" accept=".json" class="in" style="width:100%"><p class="small muted">Restaura una exportación previa.</p></div>
+   <div class="card"><h3>Reiniciar demo</h3><p class="small">Vuelve a generar los datos de ejemplo desde el GIS (las fincas reales se conservan).</p><button class="btn d" id="bRes">Reiniciar</button></div></div>
+  <div class="card" style="margin-top:14px"><h3>Conectores externos</h3><table class="t"><tr><th>Sistema</th><th>Uso</th><th>Estado</th></tr>
+   ${[['Catastro OVC (Consulta_DNPRC) + GML INSPIRE', 'Parcelas, cultivos, construcciones', 'ok', 'Activo'], ['IGN WMTS PNOA / MDT25 WCS', 'Ortofoto y relieve del gemelo', 'ok', 'Activo'], ['ENAIRE zonas UAS (SRV_UAS_ZG_V1)', 'Geocercas aeronáuticas', 'w', 'Consulta manual previa a vuelo'], ['Portal Ganadero Cantabria (IRACAN)', 'RIIA / movimientos / REGA', 'w', 'Sin API pública · revisión humana'], ['SIEX / CUE (FEGA)', 'Cuaderno digital PAC', 'w', 'Pendiente acreditación'], ['Censo oficial RIIA (CSV del Portal Ganadero / OCA)', 'Cuadre del libro de registro con el censo (Trazabilidad › Conciliación)', 'm', 'Importación de ficheros'], ['Autopiloto del dron (MAVLink)', 'Pastor aéreo real / simulado', 'ok', 'Preparado'], ['AEMET OpenData', 'Previsión meteo para programar rondas', 'm', 'Previsto']].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="tag ${r[2]}">${r[3]}</span></td></tr>`).join('')}</table></div>`;
+  C.$('#bInj').onclick = () => { const n = C.db.get('neuronas', C.$('#sn').value); const L = D.lectores.find(l => l.neurona === n.id) || D.lectores[0]; const p = D.pasos.find(p => p.neurona === n.id); const r = C.sim.ingestRead({tag: C.$('#st').value, tipo: 'LF', lector: L.id, paso: p?.id, sentido: 'A→B'}); n.latido = C.now(); C.toast(`Lectura publicada en ${C.esc(L.nombre)}${r.animal ? '' : ' · etiqueta desconocida'}`, r.animal ? 'ok' : 'w'); };
+  C.$('#bExp').onclick = () => { C.audit('exportación', 'todo', '-'); C.download(`cueva_export_${C.today()}.json`, JSON.stringify(C.db.data, null, 1)); };
+  C.$('#fImp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (!d.animales || !d.zonas) throw new Error('Formato no reconocido'); C.db.data = d; C.db.save(); location.reload(); } catch (x) { C.toast('No válido: ' + C.esc(x.message), 'b'); } }); };
+  C.$('#bRes').onclick = () => { if (confirm('¿Reiniciar todos los datos de demostración? Se perderán los cambios locales.')) C.db.reset(); }; },
+});
