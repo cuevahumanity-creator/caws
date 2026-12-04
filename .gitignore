@@ -1,0 +1,5 @@
+# Carpeta de trabajo
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini

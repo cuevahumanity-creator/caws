@@ -1,0 +1,29 @@
+@font-face { font-family: 'Inter'; src: url('../../propuesta/fuentes/inter-latin-wght.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Archivo'; src: url('../../propuesta/fuentes/archivo-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../../propuesta/fuentes/jetbrains-mono-latin-wght.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+
+/* Marca CUEVA: GEMELO (noche, cian, menta) y PLANO (papel, tinta, lápiz rojo). */
+:root, [data-lectura="gemelo"] {
+  --fondo: #05070A; --superficie: #0A1119; --superficie-2: #0E1822; --linea: #16303A; --linea-fuerte: #2F7F8C;
+  --texto: #E6F4F7; --texto-2: #9FB8BF; --tenue: #5E7C84; --cian: #56DCE6; --acento: #00D4AA; --alerta: #FF6B4A;
+  --pendiente: #F59E0B; --sel: rgba(0, 212, 170, 0.14); --sombra: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+[data-lectura="plano"] {
+  --fondo: #FFFFFF; --superficie: #FFFFFF; --superficie-2: #F5F5F7; --linea: #E2E2E6; --linea-fuerte: #1D1D1F;
+  --texto: #1D1D1F; --texto-2: #4A4A4F; --tenue: #8A8A90; --cian: #1B2951; --acento: #B03A16; --alerta: #B03A16;
+  --pendiente: #8A6D1C; --sel: rgba(176, 58, 22, 0.08); --sombra: 0 8px 28px rgba(0, 0, 0, 0.12);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+* { scrollbar-width: thin; scrollbar-color: var(--linea-fuerte) transparent; }
+body {
+  background: var(--fondo); color: var(--texto); font: 14px/1.45 Inter, system-ui, sans-serif;
+  display: grid; grid-template-rows: 54px 1fr; overflow: hidden;
+}
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.num, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
