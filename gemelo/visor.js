@@ -7,9 +7,9 @@
 
   // js/propuesta-ganado.js
   var opcionesPropuesta = [
-    { uso: "salud", nombre: "Solo salud", descripcion: "Bolos de salud, supervisi\xF3n del agua y de las porteras y estaci\xF3n meteorol\xF3gica." },
-    { uso: "rastreo", nombre: "Solo track", descripcion: "Un crotal con chip por animal. Cada puesto dispone de una Tit\xE1n Go con lector incorporado y cuatro antenas para identificar al ganado en ese punto." },
-    { uso: "total", nombre: "Completo", descripcion: "Salud y seguimiento del mismo lote. Los bolos y los crotales comparten la instalaci\xF3n en los bebederos. El establo dispone de su propio punto de lectura." }
+    { uso: "salud", nombre: "Clip y Órbita", descripcion: "Un clip LoRa CUEVA en el crotal de cada animal: en qué prado está, cómo se mueve y su temperatura orientativa. Neuronas Órbita, agua, porteras y estación meteorológica." },
+    { uso: "rastreo", nombre: "Puntos de lectura", descripcion: "Puntos de lectura exacta en pasos, bebederos y entrada de la nave: neurona Titán con cuatro antenas que identifica a cada animal al pasar." },
+    { uso: "total", nombre: "Completo", descripcion: "Clip en todos los animales, neuronas Órbita y puntos de lectura en los pasos clave: localización, salud y certificación de pastos." }
   ].map((opcion) => ({ ...opcion, tag: "uhf", pasosLf: false, propuesta: true }));
   function opcionPropuesta(uso) {
     return opcionesPropuesta.find((opcion) => opcion.uso === uso) || opcionesPropuesta[2];
@@ -20,8 +20,8 @@
     "panel-12": "Antena direccional de lectura \xB7 12 dBi",
     "soporte-panel": "Soporte orientable para antena",
     "fuente-lector": "Alimentador para el lector",
-    "radio-lora": "Receptor de campo para la neurona",
-    "bolo-ruminal": "Bolo ruminal de salud",
+    "radio-lora": "Neurona Órbita · receptor LoRaWAN",
+    "bolo-ruminal": "Clip LoRa CUEVA (sobre el crotal)",
     "crotal-lora": "Crotal con chip",
     "estacion-meteo": "Estaci\xF3n meteorol\xF3gica de campo"
   };
@@ -29,7 +29,7 @@
     return nombres[tipo] || original;
   }
   function filtrosPropuesta(uso, grupo = "uso-propuesta") {
-    return '<fieldset class="filtro-oferta"><legend>Qu\xE9 quieres presupuestar</legend>' + opcionesPropuesta.map((opcion) => '<label><input type="radio" name="' + grupo + '" value="' + opcion.uso + '" ' + (uso === opcion.uso ? "checked" : "") + "><span>" + opcion.nombre + "</span></label>").join("") + "</fieldset>";
+    return '<fieldset class="filtro-oferta"><legend>Qué quieres ver</legend>' + opcionesPropuesta.map((opcion) => '<label><input type="radio" name="' + grupo + '" value="' + opcion.uso + '" ' + (uso === opcion.uso ? "checked" : "") + "><span>" + opcion.nombre + "</span></label>").join("") + "</fieldset>";
   }
   var servicios = [
     ["consultoria", "Consultor\xEDa y dise\xF1o en finca", 15],
@@ -150,9 +150,9 @@
     "baliza-ble": { nombre: "Baliza port\xE1til CUEVA \xB7 BLE", tecnologia: "ble", alcance: 60, consumoW: 0.3, bateriaWh: 72 },
     "baliza-uwb": { nombre: "Baliza port\xE1til CUEVA \xB7 UWB", tecnologia: "uwb", alcance: 40, consumoW: 2, bateriaWh: 120 },
     "localizador-gnss": { nombre: "Localizador CUEVA \xB7 GNSS", tecnologia: "gnss", alcance: null, consumoW: 0.2 },
-    "puesto-ur4-rc12": { nombre: "Puesto UHF \xB7 UR4 + Ant-RC12 de 12 dBi", tecnologia: "uhf", alcance: 25, alturaDef: 2 },
+    "puesto-ur4-rc12": { nombre: "Punto de lectura \xB7 neurona Titán + antenas de 12 dBi", tecnologia: "uhf", alcance: 25, alturaDef: 2 },
     "crotal-gps": { nombre: "Crotal GPS \xB7 localizaci\xF3n", tecnologia: "lorawan" },
-    "bolo-ruminal": { nombre: "Bolo ruminal CUEVA", tecnologia: "lorawan", alcance: 75, perfil: "bolo", memoria: true },
+    "bolo-ruminal": { nombre: "Clip LoRa CUEVA", tecnologia: "lorawan", alcance: 800, perfil: "bolo", memoria: true },
     "monitor-cerca": { nombre: "Monitor de cerca CUEVA", tecnologia: "lorawan" },
     "sensor-bebedero": { nombre: "Sensor de bebedero CUEVA", tecnologia: "lorawan" },
     "sensor-puerta": { nombre: "Sensor de puerta CUEVA", tecnologia: "lorawan" },
@@ -494,9 +494,9 @@
     }
     host.innerHTML = `<h2>Amortizaci\xF3n por animal</h2><p>${modo2 === "piloto" ? "Dos fincas piloto" : "Cinco fincas a escala"} \xB7 ${n} animales en el presupuesto de referencia. Cambia el lote para ensayar cu\xE1nto aprovecha la misma instalaci\xF3n.</p>
     <div class="estudio-campos">${campo("animales", "Animales atendidos", 1e6, 1, 1)}${campo("anos", "A\xF1os de reparto", 100, 0.1, 0.1)}
-    ${salud ? campo("aptos", "Animales con bolo", h.animales, 1, 0) + campo("reserva", "Bolos de reserva", 1e6, 1, 0) : ""}
+    ${salud ? campo("aptos", "Animales con clip", h.animales, 1, 0) + campo("reserva", "Clips de reserva", 1e6, 1, 0) : ""}
     ${campo("adicionalAnual", "Otros gastos de operaci\xF3n (\u20AC/a\xF1o)", 1e8, 0.01, 0)}</div>
-    ${salud ? '<label><input type="checkbox" id="alta-bolo" ' + (h.altaConBolo ? "checked" : "") + "> El animal nuevo recibe un bolo</label>" : ""}
+    ${salud ? '<label><input type="checkbox" id="alta-bolo" ' + (h.altaConBolo ? "checked" : "") + "> El animal nuevo recibe un clip</label>" : ""}
     <p class="ext-mini">Al cambiar el lote se propone la proporci\xF3n sanitaria del escenario. Puedes ajustar los aptos y la reserva. El c\xE1lculo mantiene los puestos y fincas actuales.</p>
     <div id="estudio-resultado" aria-live="polite"></div>
     <details class="estudio-partidas"><summary>Partidas, costes unitarios y reparto</summary>
@@ -508,7 +508,7 @@
         const r = estudiarCostes(sitio, equipos2, { ...precios2, ...h.costes }, modo2, seleccion2, h);
         const metricas = [["Equipos que permanecen", r.equiposFijos], ["Inversi\xF3n a repartir", r.amortizable], ["Amortizaci\xF3n por a\xF1o", r.amortizacionAnual], ["Amortizaci\xF3n por animal y a\xF1o", r.amortizacionAnimal]];
         const parte = r.base > 0 ? (100 * r.equiposFijos / r.base).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " % del presupuesto corresponde a equipos que permanecen. " : "";
-        result.innerHTML = '<div class="estudio-metricas">' + metricas.map(([l, v]) => "<article><small>" + l + "</small><strong>" + euros(v) + "</strong></article>").join("") + '</div><div class="estudio-alta"><h3>Siguiente animal \xB7 ' + euros(r.costeAlta) + "</h3><p>" + (r.alta.length ? r.alta.map((f) => f.cantidad + " \xD7 " + escape2(f.nombre) + " \xB7 " + euros(f.importe)).join(" + ") : "Las existencias y la capacidad de las jornadas ya presupuestadas cubren esta alta.") + "</p></div><p>Implantaci\xF3n y tres meses de servicio <b>" + euros(r.base) + "</b>. " + parte + "El presupuesto incluye " + euros(r.amortizable) + " a repartir, " + euros(r.inicio) + " iniciales fuera del reparto, " + euros(r.lote) + " de dotaci\xF3n y aplicaci\xF3n al lote y " + euros(r.recurrenteTrimestre) + " de conectividad.</p><p>Operaci\xF3n anual <b>" + euros(r.recurrenteAnual) + "</b>. Coste acumulado a " + h.anos + " a\xF1os <b>" + euros(r.costeHorizonte) + "</b>, equivalente a <b>" + euros(r.costeMedio) + ' por animal y a\xF1o</b> con un lote estable.</p><p class="ext-mini">Reparto lineal con valor residual cero. La operaci\xF3n sustituye los tres meses por doce meses al a\xF1o e incorpora los gastos adicionales. El alta compara la compra para N y N+1 con la instalaci\xF3n actual. ' + (uhf && !seleccion2.propuesta ? "Los crotales UHF se compran por lotes de cien. " : "") + (salud ? "Se conserva la reserva de bolos y se prev\xE9 una jornada veterinaria por cada treinta aplicaciones. " : "") + "Reposici\xF3n futura, bajas y ampliaciones requieren su propia previsi\xF3n.</p>";
+        result.innerHTML = '<div class="estudio-metricas">' + metricas.map(([l, v]) => "<article><small>" + l + "</small><strong>" + euros(v) + "</strong></article>").join("") + '</div><div class="estudio-alta"><h3>Siguiente animal \xB7 ' + euros(r.costeAlta) + "</h3><p>" + (r.alta.length ? r.alta.map((f) => f.cantidad + " \xD7 " + escape2(f.nombre) + " \xB7 " + euros(f.importe)).join(" + ") : "Las existencias y la capacidad de las jornadas ya presupuestadas cubren esta alta.") + "</p></div><p>Implantaci\xF3n y tres meses de servicio <b>" + euros(r.base) + "</b>. " + parte + "El presupuesto incluye " + euros(r.amortizable) + " a repartir, " + euros(r.inicio) + " iniciales fuera del reparto, " + euros(r.lote) + " de dotaci\xF3n y aplicaci\xF3n al lote y " + euros(r.recurrenteTrimestre) + " de conectividad.</p><p>Operaci\xF3n anual <b>" + euros(r.recurrenteAnual) + "</b>. Coste acumulado a " + h.anos + " a\xF1os <b>" + euros(r.costeHorizonte) + "</b>, equivalente a <b>" + euros(r.costeMedio) + ' por animal y a\xF1o</b> con un lote estable.</p><p class="ext-mini">Reparto lineal con valor residual cero. La operaci\xF3n sustituye los tres meses por doce meses al a\xF1o e incorpora los gastos adicionales. El alta compara la compra para N y N+1 con la instalaci\xF3n actual. ' + (uhf && !seleccion2.propuesta ? "Los crotales UHF se compran por lotes de cien. " : "") + (salud ? "Se conserva una reserva de clips; al salir un animal, su clip se retira y se reacondiciona. " : "") + "Reposici\xF3n futura, bajas y ampliaciones requieren su propia previsi\xF3n.</p>";
         tbody.innerHTML = r.filas.map((f) => `<tr><th>${escape2(f.nombre)}</th><td>${categorias[f.categoria]}</td><td>${f.cantidad}</td><td><input data-coste="${escape2(f.tipo)}" aria-label="Coste interno de ${escape2(f.nombre)}" type="number" min="0" step=".01" placeholder="${f.precio}" value="${h.costes[f.tipo] ?? ""}"></td><td>${euros(f.total)}</td><td>${["equipos", "servicios"].includes(f.categoria) ? '<input aria-label="Repartir ' + escape2(f.nombre) + '" type="checkbox" data-reparto="' + escape2(f.tipo) + '" ' + (f.repartir ? "checked" : "") + ">" : "\u2014"}</td></tr>`).join("");
       } catch (err) {
         result.textContent = err.message;
@@ -562,7 +562,7 @@
   }
 
   // js/catalogo.js
-  var PRODUCTOS = { "ant-12": { "familia": "antena", "nombre": "Antena 12 dBi", "modelo": "Chainway Ant-RC12", "ganancia": 12, "hpbwH": 40, "hpbwV": 38, "frenteEspalda": 17, "rMedia": 8, "rIdeal": 20, "rIdealRango": [15, 25], "conector": "N", "ip": "IP67", "dims": [0.445, 0.445, 0.03], "peso": 2.66, "temp": [-40, 60], "montaje": "solo poste \u03C630\u201350", "alturaDef": 4, "inclinacionDef": 20, "fuente": "rc12", "ref": "UR.ANT.U445/445-EU", "accesorios": ["UR.MS"] }, "ur4": { "familia": "lector", "nombre": "UR4", "modelo": "Chainway UR4 \xB7 fijo 4 canales \xB7 Impinj E710", "puertos": 4, "conector": "SMA", "ref": "UR4", "fuenteAlim": "FA.12V24-J1", "ptxMax": 33, "ptxMin": 5, "sensibilidad": -84, "tasa": 1300, "consumoW": 9.6, "poe": "802.3af 13 W (opcional)", "alim": "9\u201312 V DC", "red": ["Ethernet 10/100", "RS-232"], "gpio": "2 E \xB7 1 rel\xE9 \xB7 1 S", "dims": [0.103, 0.103, 0.028], "peso": 0.39, "temp": [-25, 65], "alturaDef": 2.4, "fuente": "ur4" } };
+  var PRODUCTOS = { "ant-12": { "familia": "antena", "nombre": "Antena 12 dBi", "modelo": "Antena direccional 12 dBi", "ganancia": 12, "hpbwH": 40, "hpbwV": 38, "frenteEspalda": 17, "rMedia": 8, "rIdeal": 20, "rIdealRango": [15, 25], "conector": "N", "ip": "IP67", "dims": [0.445, 0.445, 0.03], "peso": 2.66, "temp": [-40, 60], "montaje": "solo poste \u03C630\u201350", "alturaDef": 4, "inclinacionDef": 20, "fuente": "rc12", "ref": "UR.ANT.U445/445-EU", "accesorios": ["UR.MS"] }, "ur4": { "familia": "lector", "nombre": "Lector de 4 puertos", "modelo": "Lector UHF fijo de 4 canales", "puertos": 4, "conector": "SMA", "ref": "UR4", "fuenteAlim": "FA.12V24-J1", "ptxMax": 33, "ptxMin": 5, "sensibilidad": -84, "tasa": 1300, "consumoW": 9.6, "poe": "802.3af 13 W (opcional)", "alim": "9\u201312 V DC", "red": ["Ethernet 10/100", "RS-232"], "gpio": "2 E \xB7 1 rel\xE9 \xB7 1 S", "dims": [0.103, 0.103, 0.028], "peso": 0.39, "temp": [-25, 65], "alturaDef": 2.4, "fuente": "ur4" } };
   var CABLES = { "c5": { "nombre": "Cable FQ \xD85 mm SMA\u2013N (UR.ANT.C5)", "tipo": "coax", "dbPor100": 30, "fuente": "fqpres", "conectores": ["N", "SMA"], "ref": "UR.ANT.C5-SMA/NT-3", "largos": [3] } };
   var ENTORNOS = { "ideal": { "nombre": "Ideal", "factor": null, "desvanecimiento": 1.5, "nota": "Exterior, sin metal ni agua" }, "medio": { "nombre": "Medio", "factor": 1, "desvanecimiento": 3, "nota": "Nave con estanter\xEDas y maquinaria" }, "hostil": { "nombre": "Hostil", "factor": 0.65, "desvanecimiento": 5, "nota": "Metal, agua, prensas y pilas densas" } };
   var TAGS = { "tablero": { "factor": 1 } };
@@ -602,13 +602,13 @@
     const prod = PRODUCTOS_EXTERIOR[equipo.tipo] || {}, tec = equipo.tecnologia || prod.tecnologia;
     const vacio = (motivo) => ({ p: 0, motivo, supuesto: true, distancia: 0, margen: null });
     if (equipo.activo === false) return vacio("Equipo retirado");
-    if (equipo.soloSensores && tag.perfil === "bolo") return vacio("Punto alto destinado a sensores exteriores");
+    
     if (tag.tecnologia !== tec || tec === "gnss") return vacio(tec === "gnss" ? "GNSS aporta posici\xF3n; no es un lector de tags" : "Tecnolog\xEDas distintas");
     const suelo = alturaTerreno(s2, equipo.u, equipo.w), receptor = alturaTerreno(s2, destino[0], destino[1]);
     if (suelo == null || receptor == null) return vacio("Fuera del MDT: cobertura desconocida");
     const a = [equipo.u, equipo.w, suelo + (equipo.h ?? 2)], b = [destino[0], destino[1], destino[2] ?? receptor + 1];
     const d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-    const alcance = tag.perfil === "bolo" ? tag.alcance ?? 75 : equipo.alcance ?? prod.alcance ?? 1e3;
+    const alcance = tag.perfil === "bolo" ? tag.alcance ?? 800 : equipo.alcance ?? prod.alcance ?? 1e3;
     if (d > alcance) return { ...vacio("Fuera del alcance de dise\xF1o"), distancia: d };
     if (tec !== "lorawan") {
       const perfil3 = perfilTerreno(s2, a, b, tec === "lf" ? 0.1342 : tec === "uhf" ? 868 : 2400);
@@ -621,7 +621,7 @@
     }
     const mhz = equipo.frecuenciaMHz ?? 868, perfil2 = perfilTerreno(s2, a, b, mhz);
     const vegetacion = equipo.vegetacionDb ?? 8;
-    const rumen = tag.perfil === "bolo" ? 35 : 0;
+    const rumen = 0; /* el clip va por fuera, en la oreja: sin atenuación del cuerpo */
     const rssi = (tag.potenciaDbm ?? 14) + (equipo.gananciaDb ?? 2) - perdidaLibre(d, mhz) - perfil2.difraccion - vegetacion - rumen;
     const margen = rssi - (equipo.sensibilidadDbm ?? -130) - (equipo.reservaDb ?? 12);
     const p = perfil2.desconocido ? 0 : Math.min(0.98, Math.max(0, (margen + 6) / 24)) * (perfil2.los ? 1 : 0.5);
@@ -773,7 +773,7 @@
   function camposUhf(e, bloqueado) {
     const { transmisor, radio, potenciaMax } = configuracionUhf(e);
     const d = bloqueado ? "disabled" : "";
-    return `<p>Chainway Ant-RC12 \xB7 12 dBi \xB7 haz 40\xB0 \xD7 38\xB0 \xB7 IP67. Lector UR4 de 4 puertos, coaxial de 3 m. Lectura de identificadores UHF ganaderos.</p>
+    return `<p>Antena direccional \xB7 12 dBi \xB7 haz 40\xB0 \xD7 38\xB0 \xB7 IP67. Lector de 4 puertos, coaxial de 3 m. Lectura de identificadores UHF ganaderos.</p>
     <label>Orientaci\xF3n (0\xB0 este, 90\xB0 norte)<input name="guinada" type="number" min="0" max="360" step="any" required value="${e.guinada ?? 0}" ${d}></label>
     <label>Inclinaci\xF3n (\xB0 hacia abajo)<input name="inclinacion" type="number" min="-90" max="90" step="any" required value="${e.inclinacion ?? 15}" ${d}></label>
     <label>Potencia del lector (dBm)<input name="potenciaDbm" type="number" min="5" max="${potenciaMax}" step="any" value="${e.potenciaDbm ?? ""}" placeholder="Autom\xE1tica \xB7 ${radio.ptx.toFixed(2)}" ${d}></label>
@@ -33816,7 +33816,7 @@ void main() {
   css.href = "css/exterior.css";
   document.head.appendChild(css);
   document.title = `${s.nombre} \xB7 CUEVA`;
-  document.body.innerHTML = `<header class="ext-top"><div><div class="ext-marca">CUEVA / GEMELOS</div><h1>${esc(s.nombre)}</h1></div><nav aria-label="Secciones del gemelo">${[["diseno", "Dise\xF1o"], ["simulacion", "Simulaci\xF3n"], ["materiales", ganado ? "Presupuesto" : "Materiales"], ...ganado ? [["amortizacion", "Amortizaci\xF3n"]] : [], ["informe", "Informe"]].map(([k, n]) => `<button data-modo="${k}">${n}</button>`).join("")}${s.presupuestoBase ? '<a class="ext-enlace" href="../index.html">Propuesta</a>' : ""}</nav></header>
+  document.body.innerHTML = `<header class="ext-top"><div><div class="ext-marca">CUEVA / GEMELOS</div><h1>${esc(s.nombre)}</h1></div><nav aria-label="Secciones del gemelo">${[["diseno", "Dise\xF1o"], ["simulacion", "Simulaci\xF3n"], ...ganado ? [] : [["materiales", "Materiales"]], ["informe", "Informe"]].map(([k, n]) => `<button data-modo="${k}">${n}</button>`).join("")}${s.presupuestoBase ? '<a class="ext-enlace" href="../propuesta/index.html#inversion">Propuesta e inversión</a>' : ""}</nav></header>
   <main class="ext-main"><aside class="ext-aside"><span class="ext-status" id="ext-estado"></span><div class="ext-datos"><div><strong id="ext-num-parcelas">${s.parcelas.length}</strong><span>PARCELAS</span></div><div><strong id="ext-area">${fmt(s.parcelas.reduce((n, p) => n + p.superficie_m2, 0) / 1e4, 2)}</strong><span>HECT\xC1REAS</span></div><div><strong id="ext-lote">${s.moviles?.length || 0}</strong><span>M\xD3VILES DEMO</span></div><div><strong id="ext-n-equipos"></strong><span>ELEMENTOS DE RADIO</span></div></div>
   <div class="ext-nota">Geometr\xEDa ${s.terreno ? "y relieve de las fuentes locales" : "de ejemplo o importada"}. Equipos, cobertura y movimientos propuestos, pendientes de comprobaci\xF3n.</div><h2>Recorrer el sitio</h2><div class="ext-parcelas"><button data-parcela="">Ver todo el sitio</button>${s.parcelas.map((p) => `<button data-parcela="${esc(p.id)}"><span>${esc(p.nombre)}</span><span>${fmt(p.superficie_m2 / 1e4, 2)} ha</span></button>`).join("")}</div>
   <section id="ext-diseno"></section><section id="ext-controles"></section><details><summary>Capas del gemelo</summary>${[["ortos", "Ortofotos"], ["cercas", "Cercas"], ["rutas", "Traslados hipot\xE9ticos"], ["infra", "Construcciones y agua"], ["moviles", "M\xF3viles"], ["cobertura", "Cobertura estimada"], ["lobulos", "L\xF3bulos UHF"]].map(([id, n]) => `<label><input type="checkbox" data-capa="${id}" ${id !== "cobertura" ? "checked" : ""}> ${n}</label>`).join("")}</details>
@@ -33960,11 +33960,11 @@ void main() {
     $("#ext-n-equipos").textContent = activos.length;
     if ($("#ext-acercar-uhf")) $("#ext-acercar-uhf").hidden = !activos.some((e2) => e2.tipo === TIPO_UHF);
     mandosPuesto(e);
-    $("#ext-diseno").innerHTML = `<h2>Distribuci\xF3n de lectura</h2>${s.disenos ? `<label>Alcance de instalaci\xF3n<select id="ext-plan" ${d}><option value="piloto" ${diseno === "piloto" ? "selected" : ""}>Piloto \xB7 15 vacas / 2 fincas</option><option value="completo" ${diseno === "completo" ? "selected" : ""}>Instalaci\xF3n completa</option></select></label>` : ""}
+    $("#ext-diseno").innerHTML = `<h2>Distribuci\xF3n de lectura</h2>${s.disenos ? `<label>Alcance de instalaci\xF3n<select id="ext-plan" ${d}><option value="piloto" ${diseno === "piloto" ? "selected" : ""}>Piloto \xB7 lote de casa (40) / 2 fincas</option><option value="completo" ${diseno === "completo" ? "selected" : ""}>Instalaci\xF3n completa</option></select></label>` : ""}
   ${ganado ? `${filtrosPropuesta(oferta.uso, "diseno-propuesta")}<details id="ensayos-diseno"><summary>Ensayos del dise\xF1o t\xE9cnico</summary><label>Uso del equipo <select id="ext-uso">${opciones({ salud: "Salud y entorno", rastreo: "Seguimiento CUEVA", total: "Salud + seguimiento", robotica: "Rob\xF3tica independiente" }, seleccion.uso)}</select></label>
     ${["total", "rastreo"].includes(seleccion.uso) ? '<label>Crotal <select id="ext-tag">' + opciones({ gps: "GPS + retorno LoRaWAN", uhf: "Pasivo UHF sin GPS", lora: "Prototipo LoRa sin GNSS" }, seleccion.tag) + "</select></label>" : ""}
   ${tecnologiasGanado(seleccion).rastreo ? '<label><input id="ext-pasos-lf" type="checkbox" ' + (seleccion.pasosLf ? "checked" : "") + "> Identificaci\xF3n LF en porteras \xB7 Vector Link</label>" : ""}</details>` : ""}
-  <label>Mapa de cobertura<select id="ext-perfil"><option value="bolo" ${perfil === "bolo" ? "selected" : ""}>Bolos \xB7 l\xEDmite de dise\xF1o 75 m</option><option value="sensor" ${perfil === "sensor" ? "selected" : ""}>Sensores \xB7 LoRaWAN exterior</option><option value="ble" ${perfil === "ble" ? "selected" : ""}>Tags BLE</option><option value="lf" ${perfil === "lf" ? "selected" : ""}>Crotal LF \xB7 paso</option><option value="uhf" ${perfil === "uhf" ? "selected" : ""}>Tags UHF</option><option value="uwb" ${perfil === "uwb" ? "selected" : ""}>Tags UWB</option></select></label><button id="ext-calcular">Calcular cobertura</button><div class="ext-cob" id="ext-cob-resumen"></div>
+  <label>Mapa de cobertura<select id="ext-perfil"><option value="bolo" ${perfil === "bolo" ? "selected" : ""}>Clips en el crotal \xB7 LoRaWAN exterior</option><option value="sensor" ${perfil === "sensor" ? "selected" : ""}>Sensores \xB7 LoRaWAN exterior</option><option value="ble" ${perfil === "ble" ? "selected" : ""}>Tags BLE</option><option value="lf" ${perfil === "lf" ? "selected" : ""}>Crotal LF \xB7 paso</option><option value="uhf" ${perfil === "uhf" ? "selected" : ""}>Tags UHF</option><option value="uwb" ${perfil === "uwb" ? "selected" : ""}>Tags UWB</option></select></label><button id="ext-calcular">Calcular cobertura</button><div class="ext-cob" id="ext-cob-resumen"></div>
   <details ${modo === "diseno" ? "open" : ""}><summary>Editar puntos</summary><label>Equipo<select id="ext-equipo">${activos.map((q) => `<option value="${esc(q.id)}" ${q.id === elegido ? "selected" : ""}>${esc(q.id)} \xB7 ${esc(q.nombre)}</option>`).join("")}</select></label>${e ? `<p>${esc(e.nombre)}${s.presupuestoBase && e.tipo.startsWith("antena-") ? " \xB7 pasarela de referencia UG65 EU868, kit de campo propuesto" : ""}${e.seguirLote ? " \xB7 acompa\xF1a al lote" : ""}</p>${s.presupuestoBase?.version === 2 && (e.puerto || e.tipo === "lector-lf") ? '<figure class="ext-ficha"><img src="../propuesta/equipos/' + (e.puerto ? "P-L" : "E-I") + '.png" alt="' + (e.puerto ? "Tit\xE1n Go" : "Vector Link") + ' del cat\xE1logo CUEVA"><figcaption>' + esc(e.nota) + "</figcaption></figure>" : ""}<form id="ext-form-equipo">${[["u", "u (m)", e.u], ["w", "w (m)", e.w], ["h", "Altura sobre terreno (m)", e.h], ["alcance", "Alcance de dise\xF1o (m)", e.alcance ?? 0], ["vegetacionDb", "P\xE9rdida por vegetaci\xF3n (dB)", e.vegetacionDb ?? 8], ["reservaDb", "Reserva de enlace (dB)", e.reservaDb ?? 12]].filter(([k]) => e.tipo !== TIPO_UHF || ["u", "w", "h"].includes(k)).map(([k, n, v]) => `<label>${n}<input type="number" name="${k}" step="0.1" ${["u", "w"].includes(k) ? "" : 'min="0"'} value="${Number(v).toFixed(1)}" required ${d}></label>`).join("")}${e.tipo === TIPO_UHF ? camposUhf(e, cerrado()) : ""}<button type="submit" ${d}>Aplicar par\xE1metros</button></form>${e.tipo === TIPO_UHF ? '<button id="ext-ver-puesto">Acercar al equipo</button> <button id="ext-ver-huella">Ver huella UHF</button>' + panelEnsayos(e, ensayos, cerrado()) : ""}<p>Autonom\xEDa sin sol: ${autonomiaEquipo(e) == null ? "red / pendiente" : `${fmt(autonomiaEquipo(e))} h, supuesto con 80 % de bater\xEDa \xFAtil`}. Dimensionar panel y consumo en visita.</p><div class="ext-opciones"><button id="ext-mover" ${d}>Mover en plano</button><button id="ext-quitar" ${d}>Retirar equipo</button></div>` : ""}<label>A\xF1adir equipo<select id="ext-tipo">${Object.entries(PRODUCTOS_EXTERIOR).filter(([tipo, p]) => p.alcance > 0 && p.perfil !== "bolo" && (!ganado || equiposGanado([{ tipo, tecnologia: p.tecnologia }], seleccion).length)).map(([k, p]) => `<option value="${k}">${esc(p.nombre)}</option>`).join("")}</select></label><button id="ext-anadir" ${d}>Colocar en plano</button><button id="ext-propuesta" ${d}>Propuesta autom\xE1tica</button></details>
   <details><summary>Guardar y exportar</summary><button id="ext-exportar">Descargar sitio JSON</button><p>Los cambios se conservan en este navegador por separado para cada gemelo. El JSON permite llevarlos a otro equipo.</p></details>${cerrado() ? '<p class="ext-nota">Gemelo cerrado: dise\xF1o y fechas de solo lectura. Puedes reproducir la simulaci\xF3n y descargar el informe.</p>' : ""}`;
     if (e?.tipo === TIPO_UHF) {
@@ -34175,7 +34175,7 @@ void main() {
   function filtrosEconomicos() {
     const bloque = document.createElement("div");
     bloque.className = "ext-filtros-oferta";
-    bloque.innerHTML = filtrosPropuesta(oferta.uso) + '<label>Alcance de instalaci\xF3n <select class="oferta-alcance"><option value="piloto">Piloto \xB7 15 vacas / 2 fincas</option><option value="completo">Escala \xB7 150 animales / 5 fincas</option></select></label>';
+    bloque.innerHTML = filtrosPropuesta(oferta.uso) + '<label>Alcance de instalaci\xF3n <select class="oferta-alcance"><option value="piloto">Piloto \xB7 lote de casa (40) / 2 fincas</option><option value="completo">Escala \xB7 150 animales / 5 fincas</option></select></label>';
     pagina.prepend(bloque);
     for (const radio of bloque.querySelectorAll("input")) radio.onchange = () => elegirOferta(radio.value);
     const plan = bloque.querySelector("select");
@@ -34300,7 +34300,7 @@ void main() {
   document.querySelectorAll("[data-capa]").forEach((el) => el.onchange = () => escena.capa(el.dataset.capa, el.checked));
   $("#ext-acercar-uhf")?.addEventListener("click", () => {
     const q = equiposActivos().find((e) => e.id === elegido && e.tipo === TIPO_UHF) || equiposActivos().find((e) => e.tipo === TIPO_UHF);
-    if (!q) return avisar("A\xF1ade un puesto UR4 + Ant-RC12 en Dise\xF1o.");
+    if (!q) return avisar("A\xF1ade un punto de lectura en Dise\xF1o.");
     elegido = q.id;
     cambiar("diseno");
     perfil = "uhf";

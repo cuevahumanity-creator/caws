@@ -14,7 +14,7 @@ Si recibes el ZIP, extrae la carpeta completa y abre [la portada](index.html) co
 | [Fuente de la propuesta](propuesta/propuesta_miguel.md) | Texto editable en Markdown. |
 | [Plataforma](plataforma/index.html#sala) | Prototipo con datos de demostración simulados: rebaño, avisos de salud, prados, estancias y mapa. |
 | [App móvil](plataforma/movil/index.html) | Avisos y ficha de cada animal en el móvil (en preparación). |
-| [Gemelo de diseño](gemelo/index.html) | Recorrido en planta y 3D de las fincas. Versión de trabajo. |
+| [Gemelo de diseño](gemelo/index.html) | Las fincas en planta y 3D: dónde van las neuronas Órbita y los puntos de lectura, y la cobertura de los clips. |
 | [Tráiler](plataforma/trailer.html) | Recorrido audiovisual de la plataforma. |
 
 ## Inversión (sin IVA)
