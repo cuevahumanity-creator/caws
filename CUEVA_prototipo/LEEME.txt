@@ -1,0 +1,26 @@
+CUEVA · Tecnología CUEVA para la ganadería
+Prototipo de prueba
+==========================================
+
+Cómo abrirlo
+------------
+1. Doble clic en «ABRIR_CUEVA.bat». Se abre la plataforma en el navegador (Chrome o Edge).
+2. «VER_TRAILER.bat» abre el tráiler. Al final, el botón «Entrar en la plataforma» lleva a la plataforma.
+3. Para apagarla, cierre la ventanita «CUEVA (cierre esta ventana para apagar)».
+
+Hace falta Python 3 instalado (python.org). Todo funciona en este ordenador: no se publica nada en internet.
+
+Primeros pasos
+--------------
+· Botón «Guía» (arriba) o tecla «?»: escriba lo que busca («fiebre», «cerca», «certificado»…) y la guía le lleva.
+· «Primeros pasos»: un recorrido corto por la plataforma.
+
+Los datos de ejemplo
+--------------------
+Los animales, avisos, lecturas de bolos y certificados que aparecen son datos de demostración para probar la plataforma.
+Las lecturas de los bolos y de las cercas están simuladas hasta que se instalen los equipos.
+Lo que se apunte se guarda en este navegador.
+
+El Pastor aéreo y el Corzo están en desarrollo: se muestran para conocerlos y probarlos en su entorno.
+
+© CUEVA. Prototipo de uso privado para prueba. No distribuir.
