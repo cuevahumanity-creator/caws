@@ -9,7 +9,6 @@ Si recibes el ZIP, extrae la carpeta completa y abre [la portada](index.html) co
 | Recurso | Contenido |
 |---|---|
 | [Propuesta](propuesta/index.html) | Lo que nos contaste, la solución, cómo funciona, salud, certificación de pastos, el piloto, la inversión, la financiación y los próximos pasos. |
-| [PDF](propuesta/propuesta-piloto.pdf) | La misma propuesta en A4, para leer o imprimir. |
 | [Presupuesto](propuesta/presupuesto.csv) | Partidas, unidades e importes sin IVA de los tres escenarios. Punto y coma como separador y coma decimal. |
 | [Fuente de la propuesta](propuesta/propuesta_miguel.md) | Texto editable en Markdown. |
 | [Plataforma](plataforma/index.html#sala) | Prototipo con datos de demostración simulados: rebaño, avisos de salud, prados, estancias y mapa. |
